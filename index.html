@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pood Thai: Daily Talk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lively, street-level Bangkok; a game that feels like real life, not a textbook
+   IDEA: a phone chat with the people you meet in a Thai day: food stall, taxi, 7-Eleven, new friend, market, pharmacy
+   PICTURE: the live conversation itself: bubbles, sound, and reply choices
+   COLOUR and TYPE: tuk-tuk red band, white paper, mango-yellow accent; Kanit for Thai headings, Sarabun body
+   LAYOUT: scene picker strip above, chat pane below; one column on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#140b0c);--paper:light-dark(#f7f2ee,#221416);--ink:light-dark(#22120f,#f7ece8);--mute:light-dark(#6d5a55,#bfa9a3);
+--red:#a3141c;--gold:#f2b705;--line:light-dark(#eadbd3,#3d2326);
+--npc:light-dark(#f1ece8,#2c1b1d);--me:light-dark(#fff1c2,#3b2f0c);--ok:#1b7f3b;--no:light-dark(#c62828,#ff7a72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Sarabun,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.k{font-family:Kanit,Sarabun,sans-serif}
+header{background:var(--red);color:#fff;padding:clamp(20px,3vw,36px) max(5vw,16px)}
+header h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.05;text-wrap:balance}
+header h1 span{color:var(--gold)}
+header p{margin:8px 0 0;max-width:62ch;opacity:.92}
+main{padding:clamp(18px,3vw,32px) max(5vw,16px);max-width:1240px;margin:auto}
+button,select{font:600 16px Kanit,sans-serif;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--red);color:#fff;border-color:var(--red)}
+.note{color:var(--mute);font-size:15px}
+.opts{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:16px}
+.opts label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.opts input{width:20px;height:20px;accent-color:var(--red)}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.scenes{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-bottom:18px}
+.scene{flex:none;width:200px;scroll-snap-align:start;text-align:left;padding:12px 14px;border-radius:16px;font-weight:400}
+.scene .k{display:block;font-size:20px;font-weight:600;line-height:1.25}
+.scene small{display:block;color:var(--mute);font-size:14px}
+.scene.on{background:var(--red);color:#fff;border-color:var(--red)}.scene.on small{color:#ffe7e3}
+.stars{color:light-dark(#b98500,var(--gold));letter-spacing:2px;font-size:15px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.chat{border:2px solid var(--line);border-radius:22px;overflow:hidden;background:var(--bg)}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 16px;background:var(--paper);border-bottom:2px solid var(--line)}
+.top h2{margin:0;font-size:20px}
+.log{padding:16px;display:flex;flex-direction:column;gap:12px;min-height:340px}
+.setting{align-self:center;text-align:center;font-size:15px;color:var(--mute);max-width:52ch}
+.row{display:flex;gap:10px;align-items:flex-end}
+.row.me{flex-direction:row-reverse}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 18px Kanit;color:#fff;background:var(--red)}
+.row.me .av{background:#b98500}
+.bub{max-width:78%;padding:10px 14px;border-radius:18px;background:var(--npc)}
+.row.me .bub{background:var(--me)}
+.bub .k{font-size:21px;font-weight:600;line-height:1.35}
+.bub .rom{color:var(--red);font-weight:600;font-size:15px}
+:root[data-theme=dark] .bub .rom{color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bub .rom{color:var(--gold)}}
+.bub .en{color:var(--mute);font-size:15px}
+.bub .play{min-height:36px;padding:2px 10px;font-size:14px;margin-top:4px}
+.hidden{filter:blur(6px);cursor:pointer;user-select:none}
+.choices{padding:14px 16px;border-top:2px solid var(--line);background:var(--paper);display:grid;gap:8px}
+.choices p{margin:0 0 2px;font:600 15px Kanit;color:var(--mute)}
+.ch{text-align:left;font-weight:400;background:var(--bg);display:block;width:100%}
+.ch .k{font-size:19px;font-weight:600;display:block}
+.ch small{display:block;color:var(--mute);font-size:14px}
+.ch.no{border-color:var(--no);opacity:.6}.ch.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.fb{padding:10px 14px;border-radius:12px;font-size:15px;border-left:5px solid var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--bg))}
+.fb.bad{border-color:var(--no);background:color-mix(in srgb,var(--no) 10%,var(--bg))}
+.side{border:2px solid var(--line);border-radius:18px;padding:16px;position:sticky;top:12px}
+.side h3{margin:0 0 8px;font-size:20px}
+.vocab{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.vocab li{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.vocab b{font:600 18px Kanit;grid-row:span 2}
+.vocab i{font-style:normal;color:var(--red);font-weight:600}
+:root[data-theme=dark] .vocab i{color:var(--gold)}
+.done{text-align:center;padding:20px}
+.done .k{font-size:40px;display:block}
+.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:translateY(8px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}}
+footer{padding:22px max(5vw,16px);color:var(--mute);font-size:14px;border-top:2px solid var(--line);text-align:center}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}.side{position:static}}
+@media(max-width:600px){.bub{max-width:88%}.av{width:32px;height:32px;font-size:15px}.log{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>พูดไทย <span>Daily Talk</span></h1>
+  <p>Get through a day in Thailand in Thai. Listen to what people say and pick the reply a Thai person would really use. Wrong answers show the mistakes learners often make.</p>
+</header>
+<main>
+  <div class="opts">
+    <span class="seg" role="group" aria-label="I speak as"><button data-g="m">I'm male · ครับ</button><button data-g="f">I'm female · ค่ะ</button></span>
+    <label><input type="checkbox" id="oRom"> Romanization</label>
+    <label><input type="checkbox" id="oEn"> English</label>
+    <label><input type="checkbox" id="oEar"> Listening challenge (hide their Thai)</label>
+  </div>
+  <div class="scenes" id="scenes"></div>
+  <div class="wrap">
+    <div class="chat"><div class="top"><h2 id="title"></h2><button id="restart">↺ Restart</button></div><div class="log" id="log"></div><div class="choices" id="choices"></div></div>
+    <aside class="side"><h3>Words in this scene</h3><ul class="vocab" id="vocab"></ul><p class="note" id="voiceNote" hidden>No Thai voice was found in this browser, so audio may not play. Chrome or Edge on a computer usually has one. On a phone, add Thai in your text-to-speech settings.</p></aside>
+  </div>
+</main>
+<footer>Thai language learning material · Romanization is simplified, without tone marks · Audio uses your device's Thai voice</footer>
+
+<script>
+{
+/* step: [their Thai, rom, English, [[reply Thai, rom, English, correct?, feedback], ...]]
+   {p}=ครับ/ค่ะ  {q}=ครับ/คะ (question)  {I}=ผม/ฉัน */
+const S=[
+{id:'food',t:'Street food stall',th:'ร้านอาหารตามสั่ง',who:'ป้า',set:'Lunchtime in Bangkok. You sit down at a small made-to-order food stall. The auntie (ป้า) walks over.',
+vocab:[['ตามสั่ง','taam sang','made to order'],['ไข่ดาว','khai daao','fried egg'],['เผ็ดน้อย','phet noi','a little spicy'],['ใส่กล่อง','sai klong','take away (put in a box)'],['ทาน / กิน','than / gin','eat (polite / casual)']],
+steps:[
+['รับอะไรดีคะ','rap a-rai dee kha','What would you like?',[
+ ['เอากะเพราหมูสับ ไข่ดาวด้วย{p}','ao ka-phrao muu sap, khai daao duay {p}','Stir-fried basil with minced pork, and a fried egg too.',1,'Perfect. Use เอา + dish to order, and ด้วย adds "too / as well".'],
+ ['อร่อยไหม{q}','a-roi mai {q}','Is it delicious?',0,'She asked what you want to order. Asking if the food is good doesn’t answer her.'],
+ ['ไม่เป็นไร{p}','mai pen rai {p}','Never mind.',0,'ไม่เป็นไร means "never mind / no problem". It doesn’t work as an answer to a question.']]],
+['เผ็ดไหมคะ','phet mai kha','Do you want it spicy?',[
+ ['เผ็ดน้อย{p}','phet noi {p}','A little spicy, please.',1,'Very natural. Thai "a little spicy" can still be hot, so ไม่เผ็ด is the safe choice.'],
+ ['ไม่เผ็ด{p}','mai phet {p}','Not spicy, please.',1,'Good. To answer a ไหม question, repeat the word (เผ็ด) or put ไม่ in front of it.'],
+ ['อิ่มแล้ว{p}','im laeo {p}','I’m already full.',0,'อิ่ม means full. That makes no sense before you’ve eaten!']]],
+['ทานที่นี่หรือกลับบ้านคะ','than thee nee rue glap baan kha','Eat here or take it home?',[
+ ['ใส่กล่อง{p}','sai klong {p}','Put it in a box, please.',1,'This is how people really say "take away" at a stall.'],
+ ['ทานที่นี่{p}','than thee nee {p}','I’ll eat here.',1,'Good. Answer by repeating her own words.'],
+ ['กลับบ้านแล้ว{p}','glap baan laeo {p}','I’ve already gone home.',0,'แล้ว means "already", so this sounds like you’ve left. Just say กลับบ้าน{p}.']]],
+['ห้าสิบบาทค่ะ','haa sip baat kha','That’s 50 baht.',[
+ ['นี่{p} ร้อยนึง','nee {p}, roi nueng','Here you go, a hundred.',1,'Natural. ร้อยนึง is the spoken form of หนึ่งร้อย (one hundred).'],
+ ['ห้าร้อยเหรอ{q}','haa roi roe {q}','Five hundred?!',0,'Listen again: ห้าสิบ = 50 and ห้าร้อย = 500.'],
+ ['แพงจัง ลดได้ไหม{q}','phaeng jang, lot dai mai {q}','So expensive, can you give a discount?',0,'Bargaining at a food stall with fixed prices is rude. Save it for the market.']]],
+['ขอบคุณค่ะ ทานให้อร่อยนะคะ','khop khun kha, than hai a-roi na kha','Thank you, enjoy your meal!',[
+ ['ขอบคุณ{p}','khop khun {p}','Thank you.',1,'Simple and polite.'],
+ ['ยินดีที่ได้รู้จัก{p}','yin dee thee dai ruu jak {p}','Nice to meet you.',0,'That’s for when you first meet someone, not for a vendor wishing you a good meal.']]]]},
+
+{id:'taxi',t:'Taking a taxi',th:'นั่งแท็กซี่',who:'ลุง',set:'You get into a taxi outside your hotel. The driver (ลุง, uncle) turns around.',
+vocab:[['ไปไหน','pai nai','where to?'],['ทางด่วน','thaang duan','expressway (toll road)'],['รถติด','rot tit','traffic jam'],['ไม่รีบ','mai riip','not in a hurry'],['จอด','jot','stop / park']],
+steps:[
+['ไปไหนครับ','pai nai khrap','Where to?',[
+ ['ไปสยาม{p}','pai sa-yaam {p}','To Siam, please.',1,'Just ไป + place. Easy.'],
+ ['มาจากไหน{q}','maa jaak nai {q}','Where are you from?',0,'That asks where someone comes from (มาจาก). He asked where you’re going (ไป).'],
+ ['ไปแล้ว{p}','pai laeo {p}','I’ve already gone.',0,'แล้ว again means "already". Give him the place instead.']]],
+['ขึ้นทางด่วนไหมครับ','khuen thaang duan mai khrap','Shall I take the expressway?',[
+ ['ไม่ต้อง{p} ไปทางธรรมดาก็ได้','mai tong {p}, pai thaang tham-ma-daa ko dai','No need, the normal road is fine.',1,'ไม่ต้อง means "no need". You pay the toll, so saying no is common.'],
+ ['ขึ้นเลย{p}','khuen loei {p}','Yes, go ahead and take it.',1,'Good. เลย here means "go ahead". You’ll pay the toll fee.'],
+ ['ขึ้นรถไฟฟ้า{p}','khuen rot fai faa {p}','Take the skytrain.',0,'ขึ้น works for any transport, but he’s driving a taxi, not a skytrain!']]],
+['รถติดมากเลยครับ','rot tit maak loei khrap','The traffic is really bad.',[
+ ['ไม่เป็นไร{p} ไม่รีบ','mai pen rai {p}, mai riip','No problem, I’m not in a hurry.',1,'Here ไม่เป็นไร fits perfectly. Very Thai: stay relaxed (ใจเย็น).'],
+ ['ติดอะไร{q}','tit a-rai {q}','Stuck on what?',0,'รถติด is one expression meaning "traffic jam". Nothing is stuck to anything.'],
+ ['เร็วมากเลย{p}','reo maak loei {p}','It’s very fast!',0,'เร็ว = fast, which is the opposite of what he said.']]],
+['ถึงแล้วครับ จอดตรงนี้ได้ไหมครับ','thueng laeo khrap, jot trong nee dai mai khrap','We’re here. Can I stop here?',[
+ ['ได้{p} ตรงนี้เลย','dai {p}, trong nee loei','Yes, right here is fine.',1,'Answer ได้ไหม questions with ได้ (yes) or ไม่ได้ (no).'],
+ ['ใช่{p}','chai {p}','That’s correct.',0,'ใช่ means "that’s right", but a ได้ไหม question wants ได้.'],
+ ['ไม่ได้{p} ขับไปเรื่อย ๆ','mai dai {p}, khap pai rueai rueai','No, just keep driving on and on.',0,'Funny, but you’re at your stop. The meter keeps running!']]]]},
+
+{id:'seven',t:'At the convenience store',th:'ร้านสะดวกซื้อ',who:'พนักงาน',set:'You bring a toasted sandwich and a drink to the counter at a convenience store.',
+vocab:[['ถุง','thung','bag'],['อุ่น','un','heat up / warm'],['บัตรสมาชิก','bat sa-maa-chik','member card'],['ทั้งหมด','thang mot','in total'],['พร้อมเพย์','phrom-phay','PromptPay (QR payment)']],
+steps:[
+['สวัสดีค่ะ รับถุงไหมคะ','sa-wat-dee kha, rap thung mai kha','Hello. Do you need a bag?',[
+ ['ไม่รับ{p} ขอบคุณ{p}','mai rap {p}, khop khun {p}','No, thank you.',1,'Echo her verb รับ with ไม่ in front. That’s the Thai way to say no.'],
+ ['สบายดี{p}','sa-baai dee {p}','I’m fine.',0,'She said hello and asked about a bag. She didn’t ask how you are.']]],
+['อุ่นไหมคะ','un mai kha','Shall I heat it up?',[
+ ['อุ่นด้วย{p}','un duay {p}','Yes, heat it up please.',1,'Natural. ด้วย makes it a polite request.'],
+ ['ร้อนมาก{p}','ron maak {p}','It’s very hot.',0,'ร้อน describes the weather or temperature. She asked whether to heat (อุ่น) your sandwich.'],
+ ['ไม่หิว{p}','mai hiw {p}','I’m not hungry.',0,'Then why did you buy it? Answer with อุ่น or ไม่อุ่น.']]],
+['มีบัตรสมาชิกไหมคะ','mii bat sa-maa-chik mai kha','Do you have a member card?',[
+ ['ไม่มี{p}','mai mii {p}','No, I don’t.',1,'Right. A มี...ไหม question is answered with มี / ไม่มี.'],
+ ['ไม่ใช่{p}','mai chai {p}','That’s not right.',0,'A very common learner mistake: ไม่ใช่ means "that’s not so". To say you don’t have one, use ไม่มี.']]],
+['ทั้งหมดแปดสิบเก้าบาทค่ะ','thang mot paet sip gao baat kha','89 baht in total.',[
+ ['จ่ายพร้อมเพย์ได้ไหม{q}','jaai phrom-phay dai mai {q}','Can I pay by PromptPay?',1,'Most shops in Thailand take QR payment.'],
+ ['นี่{p}','nee {p}','Here you are.',1,'Fine if you hand over the cash at the same time.'],
+ ['เก้าสิบแปดเหรอ{q}','gao sip paet roe {q}','98?',0,'แปดสิบเก้ = 89 and เก้าสิบแปด = 98. Order matters!']]]]},
+
+{id:'friend',t:'Making a new friend',th:'เพื่อนใหม่',who:'มายด์',set:'Between classes at university, a Thai student named Mind sits next to you and starts chatting. She speaks casually, like friends do.',
+vocab:[['เหรอ','roe','casual question ending'],['เก่ง','geng','skilled, good at'],['เพิ่ง','phoeng','just (recently)'],['ว่าง','waang','free (not busy)'],['แลกไลน์','laek LINE','exchange LINE contacts']],
+steps:[
+['สวัสดี ชื่ออะไรเหรอ','sa-wat-dee, chue a-rai roe','Hi! What’s your name?',[
+ ['{I}ชื่อแซม แล้วเธอล่ะ','{I} chue Sam, laeo thoe la','I’m Sam. And you?',1,'แล้ว...ล่ะ = "and what about...?" It keeps the conversation going.'],
+ ['ชื่ออะไร{q}','chue a-rai {q}','What’s your name?',0,'Answer her first, then ask back with แล้วเธอล่ะ.']]],
+['เราชื่อมายด์ มาจากไหนเหรอ','rao chue Mind, maa jaak nai roe','I’m Mind. Where are you from?',[
+ ['มาจากญี่ปุ่น','maa jaak yii-pun','I’m from Japan.',1,'Repeat มาจาก + country.'],
+ ['ไปญี่ปุ่น','pai yii-pun','Going to Japan.',0,'ไป = go to. มาจาก = come from.']]],
+['พูดไทยเก่งจัง เรียนมานานแล้วเหรอ','phuut thai geng jang, rian maa naan laeo roe','Your Thai is so good! Have you studied it long?',[
+ ['ไม่เก่งหรอก เพิ่งเรียนได้สามเดือน','mai geng rok, phoeng rian dai saam duean','Not really, I’ve only studied for three months.',1,'Modest (ถ่อมตัว) answers like this are very Thai and sound friendly.'],
+ ['ใช่ เก่งมาก','chai, geng maak','Yes, I’m very good.',0,'It’s grammatically fine, but it sounds like bragging. Thai culture values modesty.'],
+ ['สามปีที่แล้ว','saam pii thee laeo','Three years ago.',0,'That says when something happened. For how long, use ได้ + time, e.g. เรียนได้สามปี.']]],
+['เย็นนี้ว่างไหม ไปกินหมูกระทะกัน','yen nee waang mai, pai gin muu ga-tha gan','Free this evening? Let’s go eat moo kratha!',[
+ ['ว่าง ไปสิ','waang, pai si','I’m free, let’s go!',1,'สิ adds friendly enthusiasm.'],
+ ['วันนี้ไม่ว่าง ไว้คราวหน้านะ','wan nee mai waang, wai khraao naa na','Not today, maybe next time.',1,'A soft, polite way to turn someone down.'],
+ ['หมูกระทะคือใคร','muu ga-tha khue khrai','Who is moo kratha?',0,'หมูกระทะ is Thai grill-and-hotpot BBQ, not a person. Use อะไร (what), not ใคร (who).']]],
+['งั้นแลกไลน์กันไหม','ngan laek LINE gan mai','Then shall we swap LINE?',[
+ ['ได้สิ นี่คิวอาร์โค้ด','dai si, nee QR code','Sure, here’s my QR code.',1,'Everyone in Thailand uses LINE. Now you have a Thai friend!'],
+ ['ไม่มีเงิน','mai mii ngoen','I have no money.',0,'แลก can mean exchanging money, but here she means LINE contacts!']]]]},
+
+{id:'market',t:'Bargaining at the market',th:'ต่อราคาที่ตลาด',who:'แม่ค้า',set:'Weekend market. You like a shirt. The seller (แม่ค้า) smiles at you.',
+vocab:[['ตัวละ','tua la','per piece (clothes)'],['ไซซ์','sai','size'],['ลอง','long','try (on)'],['ลด','lot','reduce (the price)'],['งั้น','ngan','in that case']],
+steps:[
+['เลือกได้เลยค่ะ ตัวละสามร้อย','lueak dai loei kha, tua la saam roi','Go ahead and choose. 300 each.',[
+ ['มีไซซ์ใหญ่กว่านี้ไหม{q}','mii sai yai gwaa nee mai {q}','Do you have a bigger size?',1,'ใหญ่กว่า = bigger than. กว่านี้ = than this one.'],
+ ['สามสิบเหรอ ถูกจัง','saam sip roe, thuuk jang','Only 30? So cheap!',0,'สามร้อย = 300, not สามสิบ (30).']]],
+['มีค่ะ ไซซ์แอลนะคะ ลองได้ค่ะ','mii kha, sai L na kha, long dai kha','Yes, here’s size L. You can try it on.',[
+ ['ขอลองหน่อย{p}','kho long noi {p}','Let me try it on, please.',1,'ขอ...หน่อย is the polite way to ask for something.'],
+ ['ไม่มี{p}','mai mii {p}','I don’t have one.',0,'She has it and is giving it to you. Ask to try it on (ลอง).']]],
+['ใส่สวยเลยค่ะ','sai suay loei kha','It looks great on you!',[
+ ['ขอบคุณ{p} ลดได้ไหม{q}','khop khun {p}, lot dai mai {q}','Thanks! Can you lower the price?',1,'At markets, asking for a discount politely with a smile is expected.'],
+ ['ไม่สวย{p}','mai suay {p}','It’s not pretty.',0,'That’s a strange reply to a compliment, and it won’t get you a discount.']]],
+['ถ้าเอาสองตัว ห้าร้อยค่ะ','thaa ao song tua, haa roi kha','If you take two, 500 for both.',[
+ ['งั้นเอาสองตัว{p}','ngan ao song tua {p}','Then I’ll take two.',1,'A deal: 250 each.'],
+ ['ตัวเดียวพอ สองร้อยห้าสิบได้ไหม{q}','tua diao phor, song roi haa sip dai mai {q}','One is enough. Is 250 OK?',1,'A good counter-offer, and polite.'],
+ ['สองตัวร้อยนึง','song tua roi nueng','Two for 100.',0,'Way too low. Offers like this can offend the seller. Try about 10–20% less.']]]]},
+
+{id:'pharmacy',t:'At the pharmacy',th:'ร้านขายยา',who:'เภสัช',set:'You woke up feeling sick and walk into a pharmacy (ร้านขายยา). The pharmacist looks up.',
+vocab:[['เป็นอะไร','pen a-rai','what’s wrong?'],['ปวดหัว','puat hua','headache'],['เจ็บคอ','jep kho','sore throat'],['แพ้ยา','phae yaa','allergic to medicine'],['หลังอาหาร','lang aa-haan','after meals']],
+steps:[
+['เป็นอะไรมาคะ','pen a-rai maa kha','What seems to be the problem?',[
+ ['ปวดหัวและเจ็บคอ{p}','puat hua lae jep kho {p}','I have a headache and a sore throat.',1,'ปวด = aching pain, เจ็บ = sore or hurting.'],
+ ['เป็นนักศึกษา{p}','pen nak-suek-saa {p}','I’m a student.',0,'เป็นอะไร here means "what’s wrong with you", not "what are you".']]],
+['เป็นมากี่วันแล้วคะ','pen maa kii wan laeo kha','How many days have you had it?',[
+ ['สองวันแล้ว{p}','song wan laeo {p}','Two days now.',1,'Number + วันแล้ว = for ... days already.'],
+ ['อีกสองวัน{p}','iik song wan {p}','In two more days.',0,'อีก means "more / later", which points to the future.']]],
+['แพ้ยาอะไรไหมคะ','phae yaa a-rai mai kha','Are you allergic to any medicine?',[
+ ['ไม่แพ้{p}','mai phae {p}','No, I’m not.',1,'Echo the verb with ไม่ again.'],
+ ['ชนะ{p}','cha-na {p}','I win!',0,'Ha! แพ้ also means "to lose", but แพ้ยา means allergic to medicine.'],
+ ['ไม่ใช่{p}','mai chai {p}','That’s not right.',0,'Same trap as before. Answer with ไม่แพ้, not ไม่ใช่.']]],
+['ทานยาหลังอาหาร วันละสามครั้งนะคะ','than yaa lang aa-haan, wan la saam khrang na kha','Take it after meals, three times a day.',[
+ ['เข้าใจแล้ว{p} ขอบคุณ{p}','khao jai laeo {p}, khop khun {p}','Understood, thank you.',1,'Get well soon (หายไว ๆ)!'],
+ ['ทานก่อนอาหารนะ{p}','than gon aa-haan na {p}','So I take it before meals.',0,'She said หลัง (after), not ก่อน (before). Check medicine instructions carefully!'],
+ ['วันละสามเม็ด{p}','wan la saam met {p}','Three pills a day.',0,'ครั้ง = times and เม็ด = pills. How many pills each time is a separate question.']]]]}
+];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem('pood-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pood-'+k,JSON.stringify(v))}catch(e){}}};
+const opt=store.get('opt',{g:'m',rom:true,en:false,ear:false});
+const sub=(s,rom)=>s.replace(/\{p\}/g,rom?(opt.g==='m'?'khrap':'kha'):(opt.g==='m'?'ครับ':'ค่ะ')).replace(/\{q\}/g,rom?(opt.g==='m'?'khrap':'kha'):(opt.g==='m'?'ครับ':'คะ')).replace(/\{I\}/g,rom?(opt.g==='m'?'phom':'chan'):(opt.g==='m'?'ผม':'ฉัน'));
+
+/* speech */
+let thVoice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices();thVoice=vs.find(v=>/^th/i.test(v.lang))||null;$('#voiceNote').hidden=!!thVoice||!vs.length}catch(e){}}
+if('speechSynthesis'in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}else $('#voiceNote').hidden=false;
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='th-TH';u.rate=.85;if(thVoice)u.voice=thVoice;speechSynthesis.speak(u)}catch(e){}}
+
+/* state */
+let cur=S[0],step=0,tries=0,firstTry=0,said=[];
+const stars=()=>store.get('stars',{});
+function drawScenes(){const st=stars();
+  $('#scenes').innerHTML=S.map((s,i)=>`<button class="scene${s===cur?' on':''}" data-i="${i}"><span class="k">${s.th}</span><small>${esc(s.t)}</small><span class="stars">${st[s.id]!=null?'★'.repeat(st[s.id])+'☆'.repeat(3-st[s.id]):'new'}</span></button>`).join('')}
+$('#scenes').onclick=e=>{const b=e.target.closest('.scene');if(b){cur=S[+b.dataset.i];start()}};
+
+function bubble(who,th,rom,en,me){const hide=!me&&opt.ear;
+  return `<div class="row${me?' me':''} pop"><div class="av">${me?'คุณ':esc(who.replace(/^[เแโใไ]/,'').slice(0,1))}</div><div class="bub">
+  <div class="k${hide?' hidden':''}" title="${hide?'Tap to reveal':''}">${esc(th)}</div>
+  ${opt.rom?`<div class="rom${hide?' hidden':''}">${esc(rom)}</div>`:''}
+  ${opt.en?`<div class="en">${esc(en)}</div>`:`<div class="en hidden" title="Tap to reveal">${esc(en)}</div>`}
+  <button class="play" data-say="${esc(th)}">▶ Listen</button></div></div>`}
+function drawLog(){$('#log').innerHTML=`<div class="setting">${esc(cur.set)}</div>`+said.map(x=>bubble(cur.who,x[0],x[1],x[2],x[3])).join('');
+  const rows=$('#log').querySelectorAll('.row');rows.forEach((r,i)=>{if(i<rows.length-1)r.classList.remove('pop')});
+  if(said.length>1)rows[rows.length-1].scrollIntoView({block:'nearest',behavior:'smooth'})}
+$('#log').onclick=e=>{const p=e.target.closest('[data-say]');if(p){say(p.dataset.say);return}const h=e.target.closest('.hidden');if(h)h.classList.remove('hidden')};
+
+function start(){showChoices.wrong=[];step=0;firstTry=0;said=[];$('#title').textContent=cur.t;drawScenes();
+  $('#vocab').innerHTML=cur.vocab.map(v=>`<li><b>${esc(v[0])}</b><i>${esc(v[1])}</i><span>${esc(v[2])}</span></li>`).join('');
+  next()}
+function next(){const s=cur.steps[step];tries=0;said.push([s[0],s[1],s[2],0]);drawLog();say(s[0]);showChoices()}
+function showChoices(fb){const s=cur.steps[step];if(!showChoices.order||showChoices.step!==step+cur.id){showChoices.order=shuffle(s[3].map((_,i)=>i));showChoices.step=step+cur.id}
+  $('#choices').innerHTML=`<p>Your reply · step ${step+1} of ${cur.steps.length}</p>`+showChoices.order.map(i=>{const c=s[3][i];
+    return `<button class="ch${showChoices.wrong&&showChoices.wrong.includes(i)?' no':''}" data-c="${i}"><span class="k">${esc(sub(c[0]))}</span>${opt.rom?`<small>${esc(sub(c[1],1))}</small>`:''}${opt.en?`<small>${esc(c[2])}</small>`:''}</button>`}).join('')+(fb||'')}
+$('#choices').onclick=e=>{const b=e.target.closest('[data-c]');if(!b||b.disabled)return;const s=cur.steps[step],i=+b.dataset.c,c=s[3][i];
+  if(!c[3]){tries++;showChoices.wrong=[...(showChoices.wrong||[]),i];say(sub(c[0]));
+    showChoices(`<div class="fb bad pop"><b>Not quite.</b> “${esc(c[2])}” ${esc(c[4])}</div>`);return}
+  if(tries===0)firstTry++;showChoices.wrong=[];
+  said.push([sub(c[0]),sub(c[1],1),c[2],1]);drawLog();say(sub(c[0]));
+  $('#choices').innerHTML=`<div class="fb pop"><b>${tries?'Got it.':'Nice!'}</b> ${esc(c[4])}</div><button class="go" id="cont">${step+1<cur.steps.length?'Continue →':'Finish scene'}</button>`;
+  $('#cont').focus();$('#cont').onclick=()=>{step++;step<cur.steps.length?setTimeout(next,0):finish()}};
+function finish(){const n=cur.steps.length,st=stars(),got=firstTry===n?3:firstTry>=n-1?2:1;st[cur.id]=Math.max(st[cur.id]||0,got);store.set('stars',st);drawScenes();
+  const i=S.indexOf(cur),nx=S[(i+1)%S.length];
+  $('#choices').innerHTML=`<div class="done pop"><span class="k stars" style="font-size:40px">${'★'.repeat(got)}${'☆'.repeat(3-got)}</span><h3 style="margin:6px 0">${got===3?'เก่งมาก! Perfect conversation.':got===2?'ดีมาก! Almost perfect.':'สู้ ๆ! Try it again.'}</h3>
+  <p class="note">${firstTry} of ${n} replies right the first time.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button id="again">Play again</button><button class="go" id="nextS">Next: ${esc(nx.t)} →</button></div></div>`;
+  $('#again').onclick=start;$('#nextS').onclick=()=>{cur=nx;start()}}
+$('#restart').onclick=start;
+
+/* options */
+function syncOpts(){document.querySelectorAll('[data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===opt.g));$('#oRom').checked=opt.rom;$('#oEn').checked=opt.en;$('#oEar').checked=opt.ear}
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{opt.g=b.dataset.g;store.set('opt',opt);syncOpts();start()});
+[['#oRom','rom'],['#oEn','en'],['#oEar','ear']].forEach(([id,k])=>$(id).onchange=e=>{opt[k]=e.target.checked;store.set('opt',opt);drawLog();if($('#choices .ch'))showChoices()});
+syncOpts();start();
+}
+</script>
+</body>
+</html>
