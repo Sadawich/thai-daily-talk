@@ -9,25 +9,39 @@
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: lively, street-level Bangkok; a game that feels like real life, not a textbook
-   IDEA: a phone chat with the people you meet in a Thai day: food stall, taxi, 7-Eleven, new friend, market, pharmacy
-   PICTURE: the live conversation itself: bubbles, sound, and reply choices
-   COLOUR and TYPE: tuk-tuk red band, white paper, mango-yellow accent; Kanit for Thai headings, Sarabun body
-   LAYOUT: scene picker strip above, chat pane below; one column on phones */
+   IDEA: one day in Bangkok, from breakfast to evening, told as phone chats with the people you meet
+   PICTURE: the live conversation, with a drawn scene card for each place
+   COLOUR and TYPE: tuk-tuk red band, white paper, mango-yellow accent; Kanit + Sarabun
+   LAYOUT: intro band (objectives, level, how to play), day timeline, chat + notes, infographic, final test */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#140b0c);--paper:light-dark(#f7f2ee,#221416);--ink:light-dark(#22120f,#f7ece8);--mute:light-dark(#6d5a55,#bfa9a3);
---red:#a3141c;--gold:#f2b705;--line:light-dark(#eadbd3,#3d2326);
---npc:light-dark(#f1ece8,#2c1b1d);--me:light-dark(#fff1c2,#3b2f0c);--ok:#1b7f3b;--no:light-dark(#c62828,#ff7a72)}
+--red:#a3141c;--gold:#f2b705;--gold2:light-dark(#b98500,#f2b705);--line:light-dark(#eadbd3,#3d2326);--sky:light-dark(#dbeaf7,#1b2a3a);
+--npc:light-dark(#f1ece8,#2c1b1d);--me:light-dark(#fff1c2,#3b2f0c);--ok:#1b7f3b;--no:light-dark(#c62828,#ff7a72);--acc:light-dark(#a3141c,#f2b705)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Sarabun,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.k{font-family:Kanit,Sarabun,sans-serif}
-header{background:var(--red);color:#fff;padding:clamp(20px,3vw,36px) max(5vw,16px)}
-header h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.05;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,34px);line-height:1.1;margin:0 0 12px}
+header{background:var(--red);color:#fff;padding:clamp(22px,3vw,40px) max(5vw,16px)}
+.hin{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+header h1{margin:0;font-size:clamp(32px,5vw,50px);line-height:1.05;text-wrap:balance}
 header h1 span{color:var(--gold)}
-header p{margin:8px 0 0;max-width:62ch;opacity:.92}
-main{padding:clamp(18px,3vw,32px) max(5vw,16px);max-width:1240px;margin:auto}
-button,select{font:600 16px Kanit,sans-serif;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
-button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header p{margin:8px 0 0;max-width:62ch;opacity:.95}
+.rank{background:rgba(0,0,0,.22);border-radius:16px;padding:12px 16px;min-width:220px}
+.rank b{font:600 20px Kanit;display:block}.rank small{opacity:.85}
+.rank .meter{background:rgba(255,255,255,.25)}
+.meter{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0 2px}
+.meter div{height:100%;background:var(--gold);transition:width .4s}
+.band{padding:clamp(22px,3vw,40px) max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+.intro{background:var(--paper);border-bottom:2px solid var(--line)}
+.three{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:clamp(16px,3vw,36px)}
+.three h3{margin:0 0 6px;font-size:20px}
+.three ol,.three ul{margin:0;padding-left:1.2em}.three li{margin:4px 0}
+.lvl{display:inline-block;font:600 14px Kanit;padding:2px 10px;border-radius:99px;background:var(--gold);color:#22120f}
+.lvl.int{background:var(--red);color:#fff}
+button{font:600 16px Kanit,sans-serif;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button.go{background:var(--red);color:#fff;border-color:var(--red)}
 .note{color:var(--mute);font-size:15px}
@@ -36,79 +50,129 @@ button.go{background:var(--red);color:#fff;border-color:var(--red)}
 .opts input{width:20px;height:20px;accent-color:var(--red)}
 .seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
 .seg button{border:0;border-radius:0}
-.scenes{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-bottom:18px}
-.scene{flex:none;width:200px;scroll-snap-align:start;text-align:left;padding:12px 14px;border-radius:16px;font-weight:400}
-.scene .k{display:block;font-size:20px;font-weight:600;line-height:1.25}
+.scenes{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 8px;margin-bottom:18px}
+.scene{flex:none;width:186px;scroll-snap-align:start;text-align:left;padding:10px 12px;border-radius:16px;font-weight:400;position:relative}
+.scene .t{font:600 14px Kanit;color:var(--acc)}
+.scene svg{display:block;width:100%;height:70px;margin:4px 0}
+.scene .k{display:block;font-size:18px;font-weight:600;line-height:1.25}
 .scene small{display:block;color:var(--mute);font-size:14px}
-.scene.on{background:var(--red);color:#fff;border-color:var(--red)}.scene.on small{color:#ffe7e3}
-.stars{color:light-dark(#b98500,var(--gold));letter-spacing:2px;font-size:15px}
-.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.scene.cur{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.stars{color:var(--gold2);letter-spacing:2px;font-size:15px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
 .chat{border:2px solid var(--line);border-radius:22px;overflow:hidden;background:var(--bg)}
 .top{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 16px;background:var(--paper);border-bottom:2px solid var(--line)}
-.top h2{margin:0;font-size:20px}
-.log{padding:16px;display:flex;flex-direction:column;gap:12px;min-height:340px}
+.top h3{margin:0;font-size:20px}
+.goal{padding:10px 16px;border-bottom:2px solid var(--line);font-size:15px}
+.goal b{color:var(--acc)}
+.log{padding:16px;display:flex;flex-direction:column;gap:12px;min-height:300px}
 .setting{align-self:center;text-align:center;font-size:15px;color:var(--mute);max-width:52ch}
 .row{display:flex;gap:10px;align-items:flex-end}
 .row.me{flex-direction:row-reverse}
-.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 18px Kanit;color:#fff;background:var(--red)}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 16px Kanit;color:#fff;background:var(--red)}
 .row.me .av{background:#b98500}
 .bub{max-width:78%;padding:10px 14px;border-radius:18px;background:var(--npc)}
 .row.me .bub{background:var(--me)}
 .bub .k{font-size:21px;font-weight:600;line-height:1.35}
-.bub .rom{color:var(--red);font-weight:600;font-size:15px}
-:root[data-theme=dark] .bub .rom{color:var(--gold)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bub .rom{color:var(--gold)}}
-.bub .en{color:var(--mute);font-size:15px}
-.bub .play{min-height:36px;padding:2px 10px;font-size:14px;margin-top:4px}
-.hidden{filter:blur(6px);cursor:pointer;user-select:none}
+.rom{color:var(--acc);font-weight:600;font-size:15px}
 .choices{padding:14px 16px;border-top:2px solid var(--line);background:var(--paper);display:grid;gap:8px}
 .choices p{margin:0 0 2px;font:600 15px Kanit;color:var(--mute)}
 .ch{text-align:left;font-weight:400;background:var(--bg);display:block;width:100%}
 .ch .k{font-size:19px;font-weight:600;display:block}
-.ch small{display:block;color:var(--mute);font-size:14px}
+.ch small{display:block;color:var(--acc);font-weight:600;font-size:14px}
 .ch.no{border-color:var(--no);opacity:.6}.ch.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
 .fb{padding:10px 14px;border-radius:12px;font-size:15px;border-left:5px solid var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--bg))}
 .fb.bad{border-color:var(--no);background:color-mix(in srgb,var(--no) 10%,var(--bg))}
-.side{border:2px solid var(--line);border-radius:18px;padding:16px;position:sticky;top:12px}
-.side h3{margin:0 0 8px;font-size:20px}
-.vocab{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.vocab li{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.side{display:grid;gap:14px}
+.box{border:2px solid var(--line);border-radius:18px;padding:14px 16px}
+.box h4{margin:0 0 6px;font:600 17px Kanit;display:flex;gap:8px;align-items:center}
+.box h4 i{font-style:normal;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--paper);color:var(--mute)}
+.box p{margin:4px 0;font-size:15px}
+.box.cult{background:color-mix(in srgb,var(--gold) 14%,var(--bg))}
+.ex{display:grid;gap:4px;margin-top:6px}
+.ex div{font-size:15px}.ex .k{font-weight:600;font-size:17px}
+.vocab{list-style:none;margin:0;padding:0}
+.vocab li{display:grid;grid-template-columns:auto 1fr;gap:0 10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
 .vocab b{font:600 18px Kanit;grid-row:span 2}
-.vocab i{font-style:normal;color:var(--red);font-weight:600}
-:root[data-theme=dark] .vocab i{color:var(--gold)}
-.done{text-align:center;padding:20px}
-.done .k{font-size:40px;display:block}
+.vocab i{font-style:normal;color:var(--acc);font-weight:600}
+.done{text-align:center;padding:16px}
+.done .stars{font-size:40px}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.qa{border-radius:18px;overflow:hidden;border:2px solid var(--line)}
+.qa .q{background:var(--red);color:#fff;padding:12px 14px}
+.qa .q .k{font-size:20px;display:block}.qa .q small{opacity:.9}
+.qa .a{display:grid;grid-template-columns:1fr 1fr}
+.qa .a div{padding:10px 14px}.qa .a div+div{border-left:2px solid var(--line)}
+.qa .a b{display:block;font:600 13px Kanit;color:var(--mute)}
+.qa .a .k{font-size:19px;font-weight:600}
+.qa .x{padding:8px 14px;font-size:14px;color:var(--no);border-top:2px solid var(--line)}
+pre,.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:2px solid var(--line)}
+th{font:600 15px Kanit;color:var(--mute)}
+td .k{font-size:20px;font-weight:600}
+.test{max-width:760px;margin:auto}
+.tq{border:2px solid var(--line);border-radius:22px;padding:18px}
+.tq .where{font:600 15px Kanit;color:var(--acc)}
+.tq .say{font:600 clamp(24px,4vw,32px) Kanit;margin:6px 0 2px}
 .pop{animation:pop .3s ease-out}@keyframes pop{from{transform:translateY(8px);opacity:0}}
-@media (prefers-reduced-motion:reduce){.pop{animation:none}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}.meter div{transition:none}}
 footer{padding:22px max(5vw,16px);color:var(--mute);font-size:14px;border-top:2px solid var(--line);text-align:center}
-@media(max-width:860px){.wrap{grid-template-columns:1fr}.side{position:static}}
-@media(max-width:600px){.bub{max-width:88%}.av{width:32px;height:32px;font-size:15px}.log{padding:12px}}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}.three{grid-template-columns:1fr}.hin{grid-template-columns:1fr}}
+@media(max-width:600px){.bub{max-width:88%}.av{width:34px;height:34px;font-size:14px}.log{padding:12px}table{font-size:14px}th,td{padding:8px 6px}td .k{font-size:17px}}
 </style>
 </head>
 <body>
-<header>
-  <h1>พูดไทย <span>Daily Talk</span></h1>
-  <p>Get through a day in Thailand in Thai. Listen to what people say and pick the reply a Thai person would really use. Wrong answers show the mistakes learners often make.</p>
-</header>
-<main>
+<header><div class="hin">
+  <div><h1>พูดไทย <span>Daily Talk</span></h1>
+  <p>Spend one day in Bangkok, from breakfast to evening, speaking only Thai. Read what people say to you and pick the reply a Thai person would really use.</p></div>
+  <div class="rank" aria-live="polite"><small>Your rank</small><b id="rank"></b><div class="meter"><div id="rankBar"></div></div><small id="rankTxt"></small></div>
+</div></header>
+
+<section class="band intro"><div class="in three">
+  <div><h3>What you will learn</h3><ol>
+    <li>Understand and reply to common spoken Thai in six everyday situations: shopping, transport, food, making friends, bargaining and health.</li>
+    <li>Use polite particles (ครับ / ค่ะ / คะ), pronouns, and the correct way to answer Thai yes/no questions.</li>
+    <li>Understand Thai cultural habits such as kinship terms, modesty, keeping calm (ใจเย็น) and polite bargaining.</li></ol></div>
+  <div><h3>Who it is for</h3><p><span class="lvl">Beginner</span> <span class="lvl int">Intermediate</span></p>
+    <p class="note">For learners who know basic Thai sounds and some words. Each scene shows its level. Turn romanization off for a harder challenge.</p></div>
+  <div><h3>How to play</h3><ol>
+    <li>Choose male or female speech.</li><li>Play the scenes in time order.</li><li>Pick a reply. Wrong answers explain why.</li><li>Read the grammar and culture notes, then take the final test.</li></ol></div>
+</div></section>
+
+<main class="band"><div class="in">
   <div class="opts">
     <span class="seg" role="group" aria-label="I speak as"><button data-g="m">I'm male · ครับ</button><button data-g="f">I'm female · ค่ะ</button></span>
     <label><input type="checkbox" id="oRom"> Romanization</label>
-    <label><input type="checkbox" id="oEn"> English</label>
-    <label><input type="checkbox" id="oEar"> Listening challenge (hide their Thai)</label>
   </div>
+  <h2>My day in Bangkok</h2>
   <div class="scenes" id="scenes"></div>
   <div class="wrap">
-    <div class="chat"><div class="top"><h2 id="title"></h2><button id="restart">↺ Restart</button></div><div class="log" id="log"></div><div class="choices" id="choices"></div></div>
-    <aside class="side"><h3>Words in this scene</h3><ul class="vocab" id="vocab"></ul><p class="note" id="voiceNote" hidden>No Thai voice was found in this browser, so audio may not play. Chrome or Edge on a computer usually has one. On a phone, add Thai in your text-to-speech settings.</p></aside>
+    <div class="chat"><div class="top"><h3 id="title"></h3><button id="restart">↺ Restart</button></div><div class="goal" id="goal"></div><div class="log" id="log"></div><div class="choices" id="choices"></div></div>
+    <aside class="side" id="side"></aside>
   </div>
-</main>
-<footer>Thai language learning material · Romanization is simplified, without tone marks · Audio uses your device's Thai voice</footer>
+</div></main>
+
+<section class="band" style="background:var(--paper);border-block:2px solid var(--line)"><div class="in">
+  <h2>How to answer Thai questions</h2>
+  <p class="note" style="margin-top:-4px">Thai has no single word for "yes" or "no". You answer with the key word from the question. These are the most important patterns in this game.</p>
+  <div class="info" id="info"></div>
+  <h3 style="margin:26px 0 8px;font-size:22px">Polite words: who says what</h3>
+  <div class="scroll"><table><thead><tr><th></th><th>Male speaker</th><th>Female speaker</th><th>Between friends</th></tr></thead><tbody>
+    <tr><th>I / me</th><td><span class="k">ผม</span><br><span class="rom">phom</span></td><td><span class="k">ฉัน / ดิฉัน</span><br><span class="rom">chan / di-chan</span></td><td><span class="k">เรา</span><br><span class="rom">rao</span></td></tr>
+    <tr><th>End of a sentence</th><td><span class="k">ครับ</span><br><span class="rom">khrap</span></td><td><span class="k">ค่ะ</span><br><span class="rom">kha (falling)</span></td><td><span class="k">นะ / สิ / จ้ะ</span><br><span class="rom">na / si / ja</span></td></tr>
+    <tr><th>End of a question</th><td><span class="k">ครับ</span><br><span class="rom">khrap</span></td><td><span class="k">คะ</span><br><span class="rom">kha (high)</span></td><td><span class="k">เหรอ / ไหม</span><br><span class="rom">roe / mai</span></td></tr>
+  </tbody></table></div>
+</div></section>
+
+<section class="band" id="testSec"><div class="in test">
+  <h2>Final test</h2>
+  <p class="note" style="margin-top:-4px">10 lines picked at random from the whole day. There are no second tries and no explanations until the end. Can you reach 8/10?</p>
+  <div id="test"></div>
+</div></section>
+<footer>Thai language learning material · Romanization is simplified, without tone marks</footer>
 
 <script>
 {
-/* step: [their Thai, rom, English, [[reply Thai, rom, English, correct?, feedback], ...]]
-   {p}=ครับ/ค่ะ  {q}=ครับ/คะ (question)  {I}=ผม/ฉัน */
 const S=[
 {id:'food',t:'Street food stall',th:'ร้านอาหารตามสั่ง',who:'ป้า',set:'Lunchtime in Bangkok. You sit down at a small made-to-order food stall. The auntie (ป้า) walks over.',
 vocab:[['ตามสั่ง','taam sang','made to order'],['ไข่ดาว','khai daao','fried egg'],['เผ็ดน้อย','phet noi','a little spicy'],['ใส่กล่อง','sai klong','take away (put in a box)'],['ทาน / กิน','than / gin','eat (polite / casual)']],
@@ -133,7 +197,7 @@ steps:[
  ['ขอบคุณ{p}','khop khun {p}','Thank you.',1,'Simple and polite.'],
  ['ยินดีที่ได้รู้จัก{p}','yin dee thee dai ruu jak {p}','Nice to meet you.',0,'That’s for when you first meet someone, not for a vendor wishing you a good meal.']]]]},
 
-{id:'taxi',t:'Taking a taxi',th:'นั่งแท็กซี่',who:'ลุง',set:'You get into a taxi outside your hotel. The driver (ลุง, uncle) turns around.',
+{id:'taxi',t:'Taking a taxi',th:'นั่งแท็กซี่',who:'ลุง',set:'After breakfast you take a taxi to class at Siam. The driver (ลุง, uncle) turns around.',
 vocab:[['ไปไหน','pai nai','where to?'],['ทางด่วน','thaang duan','expressway (toll road)'],['รถติด','rot tit','traffic jam'],['ไม่รีบ','mai riip','not in a hurry'],['จอด','jot','stop / park']],
 steps:[
 ['ไปไหนครับ','pai nai khrap','Where to?',[
@@ -153,7 +217,7 @@ steps:[
  ['ใช่{p}','chai {p}','That’s correct.',0,'ใช่ means "that’s right", but a ได้ไหม question wants ได้.'],
  ['ไม่ได้{p} ขับไปเรื่อย ๆ','mai dai {p}, khap pai rueai rueai','No, just keep driving on and on.',0,'Funny, but you’re at your stop. The meter keeps running!']]]]},
 
-{id:'seven',t:'At the convenience store',th:'ร้านสะดวกซื้อ',who:'พนักงาน',set:'You bring a toasted sandwich and a drink to the counter at a convenience store.',
+{id:'seven',t:'At the convenience store',th:'ร้านสะดวกซื้อ',who:'พนักงาน',set:'Early morning. You grab a toasted sandwich for breakfast and bring it to the counter at a convenience store.',
 vocab:[['ถุง','thung','bag'],['อุ่น','un','heat up / warm'],['บัตรสมาชิก','bat sa-maa-chik','member card'],['ทั้งหมด','thang mot','in total'],['พร้อมเพย์','phrom-phay','PromptPay (QR payment)']],
 steps:[
 ['สวัสดีค่ะ รับถุงไหมคะ','sa-wat-dee kha, rap thung mai kha','Hello. Do you need a bag?',[
@@ -169,7 +233,7 @@ steps:[
 ['ทั้งหมดแปดสิบเก้าบาทค่ะ','thang mot paet sip gao baat kha','89 baht in total.',[
  ['จ่ายพร้อมเพย์ได้ไหม{q}','jaai phrom-phay dai mai {q}','Can I pay by PromptPay?',1,'Most shops in Thailand take QR payment.'],
  ['นี่{p}','nee {p}','Here you are.',1,'Fine if you hand over the cash at the same time.'],
- ['เก้าสิบแปดเหรอ{q}','gao sip paet roe {q}','98?',0,'แปดสิบเก้ = 89 and เก้าสิบแปด = 98. Order matters!']]]]},
+ ['เก้าสิบแปดเหรอ{q}','gao sip paet roe {q}','98?',0,'แปดสิบเก้า = 89 and เก้าสิบแปด = 98. Order matters!']]]]},
 
 {id:'friend',t:'Making a new friend',th:'เพื่อนใหม่',who:'มายด์',set:'Between classes at university, a Thai student named Mind sits next to you and starts chatting. She speaks casually, like friends do.',
 vocab:[['เหรอ','roe','casual question ending'],['เก่ง','geng','skilled, good at'],['เพิ่ง','phoeng','just (recently)'],['ว่าง','waang','free (not busy)'],['แลกไลน์','laek LINE','exchange LINE contacts']],
@@ -192,7 +256,7 @@ steps:[
  ['ได้สิ นี่คิวอาร์โค้ด','dai si, nee QR code','Sure, here’s my QR code.',1,'Everyone in Thailand uses LINE. Now you have a Thai friend!'],
  ['ไม่มีเงิน','mai mii ngoen','I have no money.',0,'แลก can mean exchanging money, but here she means LINE contacts!']]]]},
 
-{id:'market',t:'Bargaining at the market',th:'ต่อราคาที่ตลาด',who:'แม่ค้า',set:'Weekend market. You like a shirt. The seller (แม่ค้า) smiles at you.',
+{id:'market',t:'Bargaining at the market',th:'ต่อราคาที่ตลาด',who:'แม่ค้า',set:'Evening market (ตลาดนัด) after class. You like a shirt. The seller (แม่ค้า) smiles at you.',
 vocab:[['ตัวละ','tua la','per piece (clothes)'],['ไซซ์','sai','size'],['ลอง','long','try (on)'],['ลด','lot','reduce (the price)'],['งั้น','ngan','in that case']],
 steps:[
 ['เลือกได้เลยค่ะ ตัวละสามร้อย','lueak dai loei kha, tua la saam roi','Go ahead and choose. 300 each.',[
@@ -209,7 +273,7 @@ steps:[
  ['ตัวเดียวพอ สองร้อยห้าสิบได้ไหม{q}','tua diao phor, song roi haa sip dai mai {q}','One is enough. Is 250 OK?',1,'A good counter-offer, and polite.'],
  ['สองตัวร้อยนึง','song tua roi nueng','Two for 100.',0,'Way too low. Offers like this can offend the seller. Try about 10–20% less.']]]]},
 
-{id:'pharmacy',t:'At the pharmacy',th:'ร้านขายยา',who:'เภสัช',set:'You woke up feeling sick and walk into a pharmacy (ร้านขายยา). The pharmacist looks up.',
+{id:'pharmacy',t:'At the pharmacy',th:'ร้านขายยา',who:'เภสัช',set:'After all that, you feel sick, so you walk into a pharmacy (ร้านขายยา). The pharmacist looks up.',
 vocab:[['เป็นอะไร','pen a-rai','what’s wrong?'],['ปวดหัว','puat hua','headache'],['เจ็บคอ','jep kho','sore throat'],['แพ้ยา','phae yaa','allergic to medicine'],['หลังอาหาร','lang aa-haan','after meals']],
 steps:[
 ['เป็นอะไรมาคะ','pen a-rai maa kha','What seems to be the problem?',[
@@ -228,63 +292,123 @@ steps:[
  ['วันละสามเม็ด{p}','wan la saam met {p}','Three pills a day.',0,'ครั้ง = times and เม็ด = pills. How many pills each time is a separate question.']]]]}
 ];
 
+const ORDER=['seven','taxi','friend','food','market','pharmacy'];
+const EX={
+seven:{time:'07:30',lvl:'Beginner',goal:'Buy breakfast: answer the staff’s questions about a bag, heating your food and a member card, then pay.',
+ gram:['Yes / no: repeat the verb','Thai answers a question by repeating its verb. Put ไม่ in front to say no.',[['รับถุงไหม → รับ / ไม่รับ','rap thung mai → rap / mai rap'],['มีบัตรไหม → มี / ไม่มี','mii bat mai → mii / mai mii']]],
+ cult:'Convenience stores are on almost every street in Thailand. Staff ask the same questions every time: bag? heat it? member card? Many Thais pay by scanning a QR code (พร้อมเพย์).',
+ task:'With a partner, act out buying a drink and a snack. The clerk asks two ไหม questions, and you answer without saying ใช่ or ไม่ใช่.'},
+taxi:{time:'08:30',lvl:'Beginner',goal:'Tell the driver where to go, decide about the expressway, react to traffic, and agree where to stop.',
+ gram:['Can / may: ได้ไหม','Answer ได้ไหม questions with ได้ (yes, can) or ไม่ได้ (no, can’t). ไม่ต้อง means "no need".',[['จอดตรงนี้ได้ไหม → ได้','jot trong nee dai mai → dai'],['ขึ้นทางด่วนไหม → ไม่ต้อง','khuen thaang duan mai → mai tong']]],
+ cult:'ใจเย็น ("cool heart") means staying calm, and Thai people value it highly. Getting angry in traffic makes you lose face. Passengers pay the expressway tolls.',
+ task:'Write a short dialogue where you take a taxi to a place you know (for example มาบุญครอง or สนามบิน). Use ไป..., ไม่รีบ and ตรงนี้.'},
+friend:{time:'10:00',lvl:'Intermediate',goal:'Introduce yourself, say where you are from, accept a compliment politely, and make plans with a new friend.',
+ gram:['Casual speech between friends','Friends drop ครับ/ค่ะ and use เรา (I), เธอ (you), and endings like เหรอ (question), สิ (sure!) and นะ (softener).',[['ชื่ออะไรเหรอ','chue a-rai roe'],['ไปสิ','pai si']]],
+ cult:'Thai people value modesty (ถ่อมตัว). If someone praises your Thai, answer ไม่เก่งหรอก ("not really"). LINE is the main messaging app, and หมูกระทะ (grill and hotpot) is a favourite meal to share with friends.',
+ task:'Introduce yourself to a classmate in casual Thai: name, country, how long you have studied Thai, and one invitation (ไป...กันไหม).'},
+food:{time:'12:00',lvl:'Beginner',goal:'Order a dish, say how spicy you want it, choose to eat in or take away, and pay.',
+ gram:['Ordering: เอา + item + ด้วย','เอา = "I’ll have". ด้วย = "as well / please". Choice questions (A หรือ B) are answered by picking one.',[['เอาผัดไทยด้วย','ao phat thai duay'],['ทานที่นี่หรือกลับบ้าน → ใส่กล่อง','than thee nee rue glap baan → sai klong']]],
+ cult:'Thais call older vendors ป้า (auntie) or ลุง (uncle). These family words sound warm and respectful. Food stall prices are fixed, so don’t bargain.',
+ task:'Create your own order: a dish you like, the spice level, an extra (ไข่ดาว, ไข่เจียว) and take-away. Say it aloud to a partner.'},
+market:{time:'17:00',lvl:'Intermediate',goal:'Ask for a different size, try clothes on, and bargain politely for a better price.',
+ gram:['Counting words and comparison','Thai uses classifiers: ตัว for clothes (and animals). ตัวละ = "per piece". กว่า = "more than": ใหญ่กว่า = bigger.',[['ตัวละสามร้อย','tua la saam roi'],['มีใหญ่กว่านี้ไหม','mii yai gwaa nee mai']]],
+ cult:'Bargaining (ต่อราคา) is normal at markets but not in malls or food stalls. Ask with a smile and accept a fair offer. Offering a very low price can offend the seller.',
+ task:'Role-play: one person sells two items with prices, and the other bargains for one or both. Use ลดได้ไหม, ถ้าเอา... and ได้ไหม.'},
+pharmacy:{time:'19:00',lvl:'Intermediate',goal:'Describe your symptoms, say how long you have had them, answer about allergies, and understand dosage instructions.',
+ gram:['Talking about illness','เป็น + illness ("to have"), ปวด = aching pain, เจ็บ = sore. วันละ ... ครั้ง = ... times a day.',[['ปวดหัว / เจ็บคอ','puat hua / jep kho'],['วันละสามครั้ง','wan la saam khrang']]],
+ cult:'In Thailand many people go to a pharmacy (ร้านขายยา) first for minor illnesses. Pharmacists give advice and sell common medicines. For anything serious, go to a clinic or hospital.',
+ task:'Write what you would say to a pharmacist about a stomach ache (ปวดท้อง) you have had since yesterday (ตั้งแต่เมื่อวาน).'}};
+const sk=id=>`<rect width="160" height="80" rx="10" fill="var(--sky)"/>`;
+const ART={
+seven:`${sk()}<rect x="34" y="24" width="92" height="50" fill="#fff" stroke="#22120f" stroke-width="2"/><g>${[0,1,2,3,4,5].map(i=>`<rect x="${30+i*16.7}" y="16" width="16.7" height="12" fill="${i%2?'#fff':'#a3141c'}"/>`).join('')}</g><rect x="68" y="44" width="24" height="30" fill="#9cc8e8" stroke="#22120f" stroke-width="2"/><rect x="40" y="40" width="20" height="16" fill="#9cc8e8"/><rect x="100" y="40" width="20" height="16" fill="#9cc8e8"/><rect x="54" y="6" width="52" height="10" rx="3" fill="#f2b705"/><text x="80" y="14" text-anchor="middle" font-size="8" font-family="Kanit" fill="#22120f">24 ชม.</text>`,
+taxi:`${sk()}<rect x="0" y="66" width="160" height="14" fill="#6d5a55" opacity=".35"/><path d="M28 60v-12q2-6 10-8l14-12h48l16 12q14 2 16 10v10z" fill="#f2b705" stroke="#22120f" stroke-width="2"/><path d="M58 31h18v11H46zM82 31h18l12 11H82z" fill="#9cc8e8"/><rect x="66" y="20" width="26" height="9" rx="2" fill="#a3141c"/><text x="79" y="27.5" text-anchor="middle" font-size="7" font-family="Kanit" fill="#fff">TAXI</text><circle cx="50" cy="62" r="9" fill="#22120f"/><circle cx="50" cy="62" r="3.5" fill="#ccc"/><circle cx="112" cy="62" r="9" fill="#22120f"/><circle cx="112" cy="62" r="3.5" fill="#ccc"/>`,
+friend:`${sk()}<path d="M16 14h70a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H40l-12 10v-10h-12a8 8 0 0 1-8-8V22a8 8 0 0 1 8-8z" fill="#fff" stroke="#22120f" stroke-width="2"/><text x="51" y="37" text-anchor="middle" font-size="13" font-family="Kanit" fill="#a3141c">สวัสดี</text><path d="M78 30h66a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8h-12v10l-12-10H78a8 8 0 0 1-8-8V38a8 8 0 0 1 8-8z" fill="#f2b705" stroke="#22120f" stroke-width="2"/><text x="111" y="53" text-anchor="middle" font-size="13" font-family="Kanit" fill="#22120f">หวัดดี!</text>`,
+food:`${sk()}${[0,1,2,3,4,5,6].map(i=>`<path d="M${24+i*16} 6h16l-2 14h-12z" fill="${i%2?'#fff':'#a3141c'}"/>`).join('')}<path d="M22 20h116" stroke="#22120f" stroke-width="2"/><path d="M44 48h72a36 24 0 0 1-72 0z" fill="#fff" stroke="#22120f" stroke-width="2"/><ellipse cx="80" cy="48" rx="34" ry="7" fill="#fff" stroke="#22120f" stroke-width="2"/><path d="M58 46q10-8 22-2q12-6 20 2" fill="#5a8f3a"/><circle cx="92" cy="44" r="8" fill="#fff" stroke="#ddd"/><circle cx="92" cy="44" r="3.5" fill="#f2b705"/><path d="M66 36q-4-6 0-10M80 34q-4-6 0-10" stroke="#6d5a55" stroke-width="2" fill="none"/>`,
+market:`${sk()}<path d="M80 8a5 5 0 1 1 5 5v4" stroke="#22120f" stroke-width="2" fill="none"/><path d="M50 26l35-9 35 9" stroke="#22120f" stroke-width="2.5" fill="none"/><path d="M58 24l14-4q8 8 16 0l14 4 14 14-10 8-6-6v34H60V40l-6 6-10-8z" fill="#a3141c" stroke="#22120f" stroke-width="2"/><g transform="rotate(14 128 50)"><rect x="116" y="42" width="30" height="18" rx="3" fill="#f2b705" stroke="#22120f" stroke-width="1.5"/><text x="131" y="55" text-anchor="middle" font-size="10" font-family="Kanit" fill="#22120f">฿300</text></g>`,
+pharmacy:`${sk()}<circle cx="52" cy="40" r="24" fill="#1b7f3b"/><path d="M46 26h12v8h8v12h-8v8H46v-8h-8V34h8z" fill="#fff"/><g transform="rotate(-30 112 42)"><rect x="92" y="32" width="40" height="18" rx="9" fill="#fff" stroke="#22120f" stroke-width="2"/><path d="M112 32h11a9 9 0 0 1 0 18h-11z" fill="#a3141c"/></g><circle cx="128" cy="66" r="5" fill="#fff" stroke="#22120f" stroke-width="1.5"/><circle cx="114" cy="68" r="4" fill="#f2b705" stroke="#22120f" stroke-width="1.5"/>`};
+const RANKS=[[0,'นักท่องเที่ยว','Tourist'],[6,'ผู้มาเยือน','Visitor'],[12,'คนท้องถิ่น','Local'],[18,'คนกรุงเทพฯ แท้','True Bangkokian']];
+
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const store={get(k,d){try{const v=localStorage.getItem('pood-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pood-'+k,JSON.stringify(v))}catch(e){}}};
-const opt=store.get('opt',{g:'m',rom:true,en:false,ear:false});
+const opt=Object.assign({g:'m',rom:true},store.get('opt',{}));
 const sub=(s,rom)=>s.replace(/\{p\}/g,rom?(opt.g==='m'?'khrap':'kha'):(opt.g==='m'?'ครับ':'ค่ะ')).replace(/\{q\}/g,rom?(opt.g==='m'?'khrap':'kha'):(opt.g==='m'?'ครับ':'คะ')).replace(/\{I\}/g,rom?(opt.g==='m'?'phom':'chan'):(opt.g==='m'?'ผม':'ฉัน'));
+const SC=ORDER.map(id=>S.find(s=>s.id===id));
+const svg=id=>`<svg viewBox="0 0 160 80" aria-hidden="true">${ART[id]}</svg>`;
+const rom=t=>opt.rom?`<div class="rom">${esc(t)}</div>`:'';
 
-/* speech */
-let thVoice=null;
-function pickVoice(){try{const vs=speechSynthesis.getVoices();thVoice=vs.find(v=>/^th/i.test(v.lang))||null;$('#voiceNote').hidden=!!thVoice||!vs.length}catch(e){}}
-if('speechSynthesis'in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}else $('#voiceNote').hidden=false;
-function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='th-TH';u.rate=.85;if(thVoice)u.voice=thVoice;speechSynthesis.speak(u)}catch(e){}}
-
-/* state */
-let cur=S[0],step=0,tries=0,firstTry=0,said=[];
+let cur=SC[0],step=0,tries=0,firstTry=0,said=[],order=null,wrong=[];
 const stars=()=>store.get('stars',{});
+function drawRank(){const st=stars(),tot=SC.reduce((a,s)=>a+(st[s.id]||0),0);let r=RANKS[0];RANKS.forEach(x=>{if(tot>=x[0])r=x});
+  $('#rank').textContent=r[1]+' · '+r[2];$('#rankBar').style.width=tot/18*100+'%';$('#rankTxt').textContent=tot+' of 18 stars'}
 function drawScenes(){const st=stars();
-  $('#scenes').innerHTML=S.map((s,i)=>`<button class="scene${s===cur?' on':''}" data-i="${i}"><span class="k">${s.th}</span><small>${esc(s.t)}</small><span class="stars">${st[s.id]!=null?'★'.repeat(st[s.id])+'☆'.repeat(3-st[s.id]):'new'}</span></button>`).join('')}
-$('#scenes').onclick=e=>{const b=e.target.closest('.scene');if(b){cur=S[+b.dataset.i];start()}};
+  $('#scenes').innerHTML=SC.map((s,i)=>`<button class="scene${s===cur?' cur':''}" data-i="${i}"><span class="t">${EX[s.id].time} · ${EX[s.id].lvl}</span>${svg(s.id)}<span class="k">${s.th}</span><small>${esc(s.t)}</small><span class="stars">${st[s.id]!=null?'★'.repeat(st[s.id])+'☆'.repeat(3-st[s.id]):'☆☆☆'}</span></button>`).join('');drawRank()}
+$('#scenes').onclick=e=>{const b=e.target.closest('.scene');if(b){cur=SC[+b.dataset.i];start()}};
 
-function bubble(who,th,rom,en,me){const hide=!me&&opt.ear;
-  return `<div class="row${me?' me':''} pop"><div class="av">${me?'คุณ':esc(who.replace(/^[เแโใไ]/,'').slice(0,1))}</div><div class="bub">
-  <div class="k${hide?' hidden':''}" title="${hide?'Tap to reveal':''}">${esc(th)}</div>
-  ${opt.rom?`<div class="rom${hide?' hidden':''}">${esc(rom)}</div>`:''}
-  ${opt.en?`<div class="en">${esc(en)}</div>`:`<div class="en hidden" title="Tap to reveal">${esc(en)}</div>`}
-  <button class="play" data-say="${esc(th)}">▶ Listen</button></div></div>`}
-function drawLog(){$('#log').innerHTML=`<div class="setting">${esc(cur.set)}</div>`+said.map(x=>bubble(cur.who,x[0],x[1],x[2],x[3])).join('');
+function drawSide(){const x=EX[cur.id];
+  $('#side').innerHTML=`<div class="box"><h4>Grammar point <i>fundamentals</i></h4><p><b>${esc(x.gram[0])}</b></p><p>${esc(x.gram[1])}</p><div class="ex">${x.gram[2].map(e=>`<div><span class="k">${esc(e[0])}</span>${rom(e[1])}</div>`).join('')}</div></div>
+  <div class="box cult"><h4>Culture note <i>วัฒนธรรม</i></h4><p>${esc(x.cult)}</p></div>
+  <div class="box"><h4>Key words</h4><ul class="vocab">${cur.vocab.map(v=>`<li><b>${esc(v[0])}</b><i>${esc(v[1])}</i><span>${esc(v[2])}</span></li>`).join('')}</ul></div>
+  <div class="box"><h4>Your turn <i>creative task</i></h4><p>${esc(x.task)}</p></div>`}
+function bubble(th,ro,me){return `<div class="row${me?' me':''} pop"><div class="av">${me?'คุณ':esc(cur.who.replace(/^[เแโใไ]/,'').slice(0,1))}</div><div class="bub"><div class="k">${esc(th)}</div>${rom(ro)}</div></div>`}
+function drawLog(){$('#log').innerHTML=`<div class="setting">${esc(cur.set)}</div>`+said.map(x=>bubble(x[0],x[1],x[2])).join('');
   const rows=$('#log').querySelectorAll('.row');rows.forEach((r,i)=>{if(i<rows.length-1)r.classList.remove('pop')});
   if(said.length>1)rows[rows.length-1].scrollIntoView({block:'nearest',behavior:'smooth'})}
-$('#log').onclick=e=>{const p=e.target.closest('[data-say]');if(p){say(p.dataset.say);return}const h=e.target.closest('.hidden');if(h)h.classList.remove('hidden')};
-
-function start(){showChoices.wrong=[];step=0;firstTry=0;said=[];$('#title').textContent=cur.t;drawScenes();
-  $('#vocab').innerHTML=cur.vocab.map(v=>`<li><b>${esc(v[0])}</b><i>${esc(v[1])}</i><span>${esc(v[2])}</span></li>`).join('');
-  next()}
-function next(){const s=cur.steps[step];tries=0;said.push([s[0],s[1],s[2],0]);drawLog();say(s[0]);showChoices()}
-function showChoices(fb){const s=cur.steps[step];if(!showChoices.order||showChoices.step!==step+cur.id){showChoices.order=shuffle(s[3].map((_,i)=>i));showChoices.step=step+cur.id}
-  $('#choices').innerHTML=`<p>Your reply · step ${step+1} of ${cur.steps.length}</p>`+showChoices.order.map(i=>{const c=s[3][i];
-    return `<button class="ch${showChoices.wrong&&showChoices.wrong.includes(i)?' no':''}" data-c="${i}"><span class="k">${esc(sub(c[0]))}</span>${opt.rom?`<small>${esc(sub(c[1],1))}</small>`:''}${opt.en?`<small>${esc(c[2])}</small>`:''}</button>`}).join('')+(fb||'')}
-$('#choices').onclick=e=>{const b=e.target.closest('[data-c]');if(!b||b.disabled)return;const s=cur.steps[step],i=+b.dataset.c,c=s[3][i];
-  if(!c[3]){tries++;showChoices.wrong=[...(showChoices.wrong||[]),i];say(sub(c[0]));
-    showChoices(`<div class="fb bad pop"><b>Not quite.</b> “${esc(c[2])}” ${esc(c[4])}</div>`);return}
-  if(tries===0)firstTry++;showChoices.wrong=[];
-  said.push([sub(c[0]),sub(c[1],1),c[2],1]);drawLog();say(sub(c[0]));
+function start(){wrong=[];step=0;firstTry=0;said=[];$('#title').textContent=EX[cur.id].time+' · '+cur.t;
+  $('#goal').innerHTML=`<b>Goal:</b> ${esc(EX[cur.id].goal)}`;drawScenes();drawSide();next()}
+function next(){const s=cur.steps[step];tries=0;wrong=[];order=shuffle(s[3].map((_,i)=>i));said.push([s[0],s[1],0]);drawLog();showChoices()}
+function showChoices(fb){const s=cur.steps[step];
+  $('#choices').innerHTML=`<p>Your reply · step ${step+1} of ${cur.steps.length}</p>`+order.map(i=>{const c=s[3][i];
+    return `<button class="ch${wrong.includes(i)?' no':''}" data-c="${i}"><span class="k">${esc(sub(c[0]))}</span>${opt.rom?`<small>${esc(sub(c[1],1))}</small>`:''}</button>`}).join('')+(fb||'')}
+$('#choices').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const s=cur.steps[step],i=+b.dataset.c,c=s[3][i];
+  if(wrong.includes(i))return;
+  if(!c[3]){tries++;wrong.push(i);showChoices(`<div class="fb bad pop"><b>Not quite.</b> That means “${esc(c[2])}”. ${esc(c[4])}</div>`);return}
+  if(tries===0)firstTry++;
+  said.push([sub(c[0]),sub(c[1],1),1]);drawLog();
   $('#choices').innerHTML=`<div class="fb pop"><b>${tries?'Got it.':'Nice!'}</b> ${esc(c[4])}</div><button class="go" id="cont">${step+1<cur.steps.length?'Continue →':'Finish scene'}</button>`;
-  $('#cont').focus();$('#cont').onclick=()=>{step++;step<cur.steps.length?setTimeout(next,0):finish()}};
+  $('#cont').onclick=()=>{step++;step<cur.steps.length?next():finish()}};
 function finish(){const n=cur.steps.length,st=stars(),got=firstTry===n?3:firstTry>=n-1?2:1;st[cur.id]=Math.max(st[cur.id]||0,got);store.set('stars',st);drawScenes();
-  const i=S.indexOf(cur),nx=S[(i+1)%S.length];
-  $('#choices').innerHTML=`<div class="done pop"><span class="k stars" style="font-size:40px">${'★'.repeat(got)}${'☆'.repeat(3-got)}</span><h3 style="margin:6px 0">${got===3?'เก่งมาก! Perfect conversation.':got===2?'ดีมาก! Almost perfect.':'สู้ ๆ! Try it again.'}</h3>
-  <p class="note">${firstTry} of ${n} replies right the first time.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button id="again">Play again</button><button class="go" id="nextS">Next: ${esc(nx.t)} →</button></div></div>`;
-  $('#again').onclick=start;$('#nextS').onclick=()=>{cur=nx;start()}}
+  const i=SC.indexOf(cur),nx=SC[i+1];
+  $('#choices').innerHTML=`<div class="done pop"><span class="stars">${'★'.repeat(got)}${'☆'.repeat(3-got)}</span><h3 style="margin:6px 0">${got===3?'เก่งมาก! A perfect conversation.':got===2?'ดีมาก! Almost perfect.':'สู้ ๆ! Try it again.'}</h3>
+  <p class="note">${firstTry} of ${n} replies were right the first time. Now try the <b>Your turn</b> task.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button id="again">Play again</button>${nx?`<button class="go" id="nextS">Next: ${EX[nx.id].time} ${esc(nx.t)} →</button>`:`<button class="go" id="toTest">Take the final test →</button>`}</div></div>`;
+  $('#again').onclick=start;if(nx)$('#nextS').onclick=()=>{cur=nx;start()};else $('#toTest').onclick=()=>$('#testSec').scrollIntoView({behavior:'smooth'})}
 $('#restart').onclick=start;
 
+/* infographic */
+const INFO=[['…ไหม','"Do you … ?"','เผ็ดไหม','phet mai','เผ็ด','ไม่เผ็ด','Don’t answer ใช่ / ไม่ใช่'],
+['มี…ไหม','"Do you have … ?"','มีบัตรไหม','mii bat mai','มี','ไม่มี','Don’t answer ไม่ใช่'],
+['…ได้ไหม','"Can / may … ?"','จอดตรงนี้ได้ไหม','jot trong nee dai mai','ได้','ไม่ได้','Don’t answer ใช่'],
+['…ใช่ไหม','"… right?"','เป็นนักศึกษาใช่ไหม','pen nak-suek-saa chai mai','ใช่','ไม่ใช่','This is the only one that uses ใช่'],
+['A หรือ B','"A or B?"','ทานที่นี่หรือกลับบ้าน','than thee nee rue glap baan','ทานที่นี่','ใส่กล่อง','Pick one. Yes / no doesn’t fit']];
+function drawInfo(){$('#info').innerHTML=INFO.map(x=>`<div class="qa"><div class="q"><span class="k">${esc(x[0])}</span><small>${esc(x[1])} · e.g. ${esc(x[2])}${opt.rom?' ('+esc(x[3])+')':''}</small></div>
+  <div class="a"><div><b>${x[0]==='A หรือ B'?'Option A':'Yes'}</b><span class="k">${esc(x[4])}</span></div><div><b>${x[0]==='A หรือ B'?'Option B':'No'}</b><span class="k">${esc(x[5])}</span></div></div><div class="x">${esc(x[6])}</div></div>`).join('')}
+
+/* final test */
+const POOL=SC.flatMap(s=>s.steps.map(st=>({s,st})));
+let T=null;
+function testMenu(){const best=store.get('testbest',null);
+  $('#test').innerHTML=`<div class="tq" style="text-align:center"><p>${best!=null?`Your best score: <b>${best}/10</b>`:'You haven’t taken the test yet.'}</p><button class="go" id="tStart" style="min-width:220px">Start the test</button></div>`;
+  $('#tStart').onclick=()=>{T={q:shuffle(POOL).slice(0,10),n:0,score:0,miss:[]};testAsk()}}
+function testAsk(){const {s,st}=T.q[T.n],ord=shuffle(st[3].map((_,i)=>i));
+  $('#test').innerHTML=`<div class="tq pop"><div class="score" style="display:flex;justify-content:space-between;font:600 15px Kanit;color:var(--mute)"><span>Question ${T.n+1} of 10</span><span>Score ${T.score}</span></div><div class="meter"><div style="width:${T.n*10}%"></div></div>
+  <div class="where">${EX[s.id].time} · ${esc(s.t)} · ${esc(s.who)} says:</div><div class="say">${esc(st[0])}</div>${rom(st[1])}
+  <div class="choices" style="background:none;border:0;padding:12px 0 0" id="tch">${ord.map(i=>`<button class="ch" data-c="${i}"><span class="k">${esc(sub(st[3][i][0]))}</span>${opt.rom?`<small>${esc(sub(st[3][i][1],1))}</small>`:''}</button>`).join('')}</div></div>`;
+  $('#tch').onclick=e=>{const b=e.target.closest('[data-c]');if(!b||T.lock)return;T.lock=true;const c=st[3][+b.dataset.c];
+    if(c[3])T.score++;else T.miss.push({s,st,c});
+    $('#tch').querySelectorAll('.ch').forEach(x=>{if(st[3][+x.dataset.c][3])x.classList.add('ok');else if(x===b)x.classList.add('no')});
+    setTimeout(()=>{T.lock=false;T.n++;T.n<10?testAsk():testEnd()},c[3]?700:1500)}}
+function testEnd(){const best=Math.max(store.get('testbest',0),T.score);store.set('testbest',best);
+  $('#test').innerHTML=`<div class="tq pop" style="text-align:center"><span class="k" style="font-size:44px;display:block">${T.score} / 10</span><h3 style="margin:4px 0">${T.score>=8?'ผ่าน! You passed. ยินดีด้วย!':'Almost! Review the notes and try again.'}</h3><p class="note">Best: ${best}/10</p>
+  ${T.miss.length?`<div style="text-align:left;display:grid;gap:8px;margin:10px 0">${T.miss.map(m=>{const ok=m.st[3].find(c=>c[3]);return `<div class="fb bad"><b>${esc(m.st[0])}</b><br>You said ${esc(sub(m.c[0]))} (“${esc(m.c[2])}”). ${esc(m.c[4])}<br>A better reply: <b>${esc(sub(ok[0]))}</b></div>`}).join('')}</div>`:''}
+  <button class="go" id="tAgain">Try again</button></div>`;$('#tAgain').onclick=()=>{T={q:shuffle(POOL).slice(0,10),n:0,score:0,miss:[]};testAsk()}}
+
 /* options */
-function syncOpts(){document.querySelectorAll('[data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===opt.g));$('#oRom').checked=opt.rom;$('#oEn').checked=opt.en;$('#oEar').checked=opt.ear}
+function syncOpts(){document.querySelectorAll('[data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===opt.g));$('#oRom').checked=opt.rom}
+function rerender(){drawLog();drawSide();drawInfo();if($('#choices .ch'))showChoices();if(T&&T.n<10&&$('#tch'))testAsk()}
 document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{opt.g=b.dataset.g;store.set('opt',opt);syncOpts();start()});
-[['#oRom','rom'],['#oEn','en'],['#oEar','ear']].forEach(([id,k])=>$(id).onchange=e=>{opt[k]=e.target.checked;store.set('opt',opt);drawLog();if($('#choices .ch'))showChoices()});
-syncOpts();start();
+$('#oRom').onchange=e=>{opt.rom=e.target.checked;store.set('opt',opt);rerender()};
+syncOpts();drawInfo();testMenu();start();
 }
 </script>
 </body>
